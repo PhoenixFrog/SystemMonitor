@@ -10,11 +10,26 @@ struct systemInfo{
     long getMemUsed() {
         return MemTotal - MemAvailable;
     }
-    double getPercentage() {
+    long getPercentage() {
         return static_cast<double>(getMemUsed()) / MemTotal * 100.0;
     }
 };
-
+void bar(long percent) {
+    int fullBars = static_cast<int>(percent) / 5;
+    int emptyBars = 20 - fullBars;
+    string asciiFull = "█";
+    string asciiEmpty ="░";
+    cout << "[";
+    while (fullBars != 0) {
+        cout << asciiFull;
+        fullBars--;
+    }
+    while (emptyBars != 0) {
+        cout << asciiEmpty;
+        emptyBars--;
+    }
+    cout << "]\n";
+}
 
 void printMemoryUsage() {
     systemInfo s = {};
@@ -34,7 +49,9 @@ void printMemoryUsage() {
 
     cout << "RAM Usage: " << s.getMemUsed() / 1024 << " / " << s.MemTotal / 1024
          << " MB (" << s.getPercentage() << "%)\n";
+    bar(s.getPercentage());
 }
+
 
 int main () {
     while (true) {
