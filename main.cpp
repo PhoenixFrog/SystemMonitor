@@ -3,27 +3,37 @@
 #include <string>
 #include <thread>
 using namespace std;
+struct systemInfo{
+    long MemTotal;
+    long MemAvailable;
+
+    long getMemUsed() {
+        return MemTotal - MemAvailable;
+    }
+    double getPercentage() {
+        return static_cast<double>(getMemUsed()) / MemTotal * 100.0;
+    }
+};
+
 
 void printMemoryUsage() {
+    systemInfo s = {};
     ifstream memoryFile("/proc/meminfo"); //process, memory info
     string key;
-    long MemTotal = 0;
-    long MemAvailable = 0;
 
     while (memoryFile >> key) {
         // assigns the next word in the file to key until the end of the file
         if (key == "MemTotal:") {
-            memoryFile >> MemTotal; //kB
+            memoryFile >> s.MemTotal; //kB
         } else if (key == "MemAvailable:") {
-            memoryFile >> MemAvailable;
+            memoryFile >> s.MemAvailable;
         }
+
     }
 
-    long MemUsed = MemTotal - MemAvailable;
-    double percentage = static_cast<double>(MemUsed) / MemTotal * 100.0;
 
-    cout << "RAM Usage: " << MemUsed / 1024 << " / " << MemTotal / 1024
-         << " MB (" << percentage << "%)\n";
+    cout << "RAM Usage: " << s.getMemUsed() / 1024 << " / " << s.MemTotal / 1024
+         << " MB (" << s.getPercentage() << "%)\n";
 }
 
 int main () {
